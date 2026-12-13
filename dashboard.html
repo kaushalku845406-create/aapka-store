@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Dashboard — aapka.store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .dash-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    .live-link-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+
+    .link-row strong {
+      color: #38bdf8;
+    }
+
+    .link-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dash-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      margin-bottom: 22px;
+    }
+
+    .dash-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary-glow);
+    }
+
+    .form-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .item-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-info h4 {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .item-info small {
+      color: #34d399;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #06281e;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">aapka<span>.store</span></a>
+    <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+  </nav>
+
+  <div class="dash-container">
+
+    <!-- Live Store Link -->
+    <div class="live-link-card">
+      <div style="font-size: 0.85rem; color: #c7d2fe; font-weight: 600;">
+        🚀 Aapka Live Store Link
+      </div>
+      <div class="link-row">
+        <span>https://aapka.store/<strong id="liveUsername">...</strong></span>
+      </div>
+      <div class="link-actions">
+        <button id="copyBtn" class="btn btn-primary btn-sm" style="flex:1;">Copy Link</button>
+        <a id="viewStoreBtn" href="store.html" class="btn btn-outline btn-sm" style="flex:1;">View Store →</a>
+      </div>
+    </div>
+
+    <!-- Store Profile Settings -->
+    <div class="dash-card">
+      <h2>⚙️ Store Profile</h2>
+      <form id="profileForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Store Name</label>
+            <input type="text" id="pName" class="form-input" placeholder="Loading..." required />
+          </div>
+          <div class="form-group">
+            <label>Username (Fixed)</label>
+            <input type="text" id="pUser" class="form-input" disabled />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Short Bio</label>
+          <input type="text" id="pBio" class="form-input" placeholder="PDF Notes & Exam Guides • Instant Download" />
+        </div>
+        <button type="submit" id="saveProfileBtn" class="btn btn-primary btn-full">Save Profile</button>
+      </form>
+    </div>
+
+    <!-- Add Digital Product -->
+    <div class="dash-card">
+      <h2>➕ Add Digital Product (PDF / E-book)</h2>
+      <form id="productForm">
+        <div class="form-group">
+          <label>Product Title</label>
+          <input type="text" id="prodTitle" class="form-input" placeholder="e.g. Complete 6-Subject Combo PDF" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Price (₹ ya FREE)</label>
+            <input type="text" id="prodPrice" class="form-input" placeholder="₹49" required />
+          </div>
+          <div class="form-group">
+            <label>Cover Image URL (Optional)</label>
+            <input type="url" id="prodImg" class="form-input" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Short Description</label>
+          <input type="text" id="prodDesc" class="form-input" placeholder="120+ Pages • Hindi + English Medium" required />
+        </div>
+
+        <div class="form-group">
+          <label>Razorpay Payment / Download Link</label>
+          <input type="url" id="prodLink" class="form-input" placeholder="https://rzp.io/l/..." required />
+        </div>
+
+        <button type="submit" id="addProdBtn" class="btn btn-primary btn-full">Add Product to Store</button>
+      </form>
+    </div>
+
+    <!-- Added Products List -->
+    <div class="dash-card">
+      <h2>📦 Your Digital Products (<span id="prodCount">0</span>)</h2>
+      <div id="myProductsList">
+        <p style="color: var(--muted); font-size: 0.9rem;">Loading products...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc, collection, addDoc, getDocs, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUid = null;
+    let currentUsername = "";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2200);
+    }
+
+    // Login check
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUid = user.uid;
+      await loadUserProfile();
+      await loadProducts();
+    });
+
+    async function loadUserProfile() {
+      const snap = await getDoc(doc(db, "users", currentUid));
+      if (snap.exists()) {
+        const data = snap.data();
+        currentUsername = data.username || "";
+        document.getElementById("pName").value = data.storeName || "";
+        document.getElementById("pUser").value = currentUsername;
+        document.getElementById("pBio").value = data.bio || "";
+        document.getElementById("liveUsername").innerText = currentUsername;
+        document.getElementById("viewStoreBtn").href = "store.html?u=" + encodeURIComponent(currentUsername);
+      }
+    }
+
+    async function loadProducts() {
+      const box = document.getElementById("myProductsList");
+      const q = query(collection(db, "users", currentUid, "products"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+
+      document.getElementById("prodCount").innerText = snap.size;
+
+      if (snap.empty) {
+        box.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Abhi koi product add nahi kiya hai.</p>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const p = docSnap.data();
+        box.innerHTML += `
+          <div class="item-row">
+            <div class="item-info">
+              <h4>${p.title}</h4>
+              <small>${p.price}</small>
+            </div>
+            <button class="btn-danger" onclick="deleteProduct('${docSnap.id}')">Delete</button>
+          </div>
+        `;
+      });
+    }
+
+    // Update Profile
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+
+      try {
+        await updateDoc(doc(db, "users", currentUid), {
+          storeName: document.getElementById("pName").value.trim(),
+          bio: document.getElementById("pBio").value.trim()
+        });
+        showToast("Profile Updated!");
+      } catch (err) {
+        showToast("Error saving profile!");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save Profile";
+      }
+    });
+
+    // Add Product
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("addProdBtn");
+      btn.disabled = true;
+      btn.innerText = "Adding...";
+
+      try {
+        await addDoc(collection(db, "users", currentUid, "products"), {
+          title: document.getElementById("prodTitle").value.trim(),
+          price: document.getElementById("prodPrice").value.trim(),
+          image: document.getElementById("prodImg").value.trim(),
+          desc: document.getElementById("prodDesc").value.trim(),
+          link: document.getElementById("prodLink").value.trim(),
+          createdAt: Date.now()
+        });
+        e.target.reset();
+        await loadProducts();
+        showToast("Product Added!");
+      } catch (err) {
+        showToast("Error adding product!");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Add Product to Store";
+      }
+    });
+
+    // Delete Product
+    window.deleteProduct = async (prodId) => {
+      if (!confirm("Is product ko delete karna hai?")) return;
+      try {
+        await deleteDoc(doc(db, "users", currentUid, "products", prodId));
+        await loadProducts();
+        showToast("Product Deleted!");
+      } catch (err) {
+        showToast("Error deleting product!");
+      }
+    };
+
+    // Copy Link
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const url = "https://aapka.store/" + currentUsername;
+      navigator.clipboard.writeText(url);
+      showToast("Link Copied!");
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+  </script>
+
+</body>
+</html>
