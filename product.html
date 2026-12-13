@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — aapka.store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .prod-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .detail-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      overflow: hidden;
+    }
+
+    .detail-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-body {
+      padding: 20px;
+    }
+
+    .price-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .detail-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .pay-card {
+      background: var(--surface);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 14px 0;
+    }
+
+    .qr-box img {
+      width: 190px;
+      height: 190px;
+      display: block;
+    }
+
+    .upi-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      display: inline-block;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .status-box {
+      padding: 20px 16px;
+      border-radius: 14px;
+    }
+
+    .status-verifying {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #c7d2fe;
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="prod-container">
+    <a id="backBtn" href="index.html" class="back-link">← Back to Store</a>
+
+    <div class="detail-card">
+      <div class="detail-thumb" id="pThumb">📄</div>
+      <div class="detail-body">
+        <span class="price-badge" id="pPrice">Loading...</span>
+        <h1 class="detail-title" id="pTitle">Loading Product...</h1>
+        <p class="detail-desc" id="pDesc"></p>
+      </div>
+    </div>
+
+    <!-- Payment & Auto-Unlock Box -->
+    <div class="pay-card" id="paySection">
+      <p style="color: var(--muted);">Loading checkout...</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const username = (params.get("u") || "").toLowerCase().trim();
+    const prodId = (params.get("p") || "").trim();
+
+    const paySection = document.getElementById("paySection");
+    if (username) {
+      document.getElementById("backBtn").href = "store.html?u=" + encodeURIComponent(username);
+    }
+
+    let productData = null;
+    let sellerData = null;
+    let payAppOpened = false;
+
+    function getUnlockKey() {
+      return `aapka_unlocked_${username}_${prodId}`;
+    }
+
+    function showUnlockedState() {
+      localStorage.setItem(getUnlockKey(), "true");
+      paySection.innerHTML = `
+        <div class="status-box status-approved">
+          <h3 style="margin-bottom:8px;">✅ PDF Unlocked!</h3>
+          <p style="font-size:0.88rem; margin-bottom:16px; color:#d1fae5;">Thank you! Neeche click karke apna PDF download karein.</p>
+          <a href="${productData.link}" target="_blank" class="btn btn-primary btn-full">📥 Open / Download PDF →</a>
+        </div>
+      `;
+    }
+
+    function startAutoUnlock() {
+      paySection.innerHTML = `
+        <div class="status-box status-verifying">
+          <div class="spinner"></div>
+          <h3 style="margin-bottom:6px;">Verifying Payment...</h3>
+          <p style="font-size:0.84rem; color:var(--muted);">Please wait, unlocking your PDF...</p>
+        </div>
+      `;
+      setTimeout(() => {
+        showUnlockedState();
+      }, 3000);
+    }
+
+    // Jaise hi student PhonePe/GPay se wapas browser par aayega, PDF auto-unlock ho jayega
+    document.addEventListener("visibilitychange", () => {
+      if (payAppOpened && document.visibilityState === "visible") {
+        payAppOpened = false;
+        startAutoUnlock();
+      }
+    });
+
+    function renderUpiCheckout() {
+      const numericPrice = (productData.price || "").replace(/[^0-9.]/g, "");
+      const upiId = sellerData.upiId || "";
+      const storeName = sellerData.storeName || username;
+
+      if (!upiId) {
+        paySection.innerHTML = `
+          <a href="${productData.link}" target="_blank" class="btn btn-primary btn-full">Buy Now (${productData.price}) →</a>
+        `;
+        return;
+      }
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(storeName)}&am=${encodeURIComponent(numericPrice)}&cu=INR&tn=${encodeURIComponent(productData.title)}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+
+      paySection.innerHTML = `
+        <h3 style="margin-bottom:6px;">🔒 Pay ${productData.price} to Unlock PDF</h3>
+        <p style="font-size:0.84rem; color:var(--muted);">PhonePe / GPay se pay karein — payment ke baad PDF turant unlock ho jayega</p>
+
+        <div class="qr-box">
+          <img src="${qrUrl}" alt="UPI QR Code" />
+        </div>
+        <div><span class="upi-pill">UPI: ${upiId}</span></div>
+
+        <a id="upiPayBtn" href="${upiUrl}" class="btn btn-primary btn-full" style="margin-bottom:12px;">📱 Pay ${productData.price} via PhonePe / GPay →</a>
+
+        <button id="qrDoneBtn" class="btn btn-outline btn-full" style="display:none; margin-top:6px;">
+          ✅ Payment Done (via QR) — Unlock PDF
+        </button>
+      `;
+
+      document.getElementById("upiPayBtn").addEventListener("click", () => {
+        payAppOpened = true;
+      });
+
+      // QR scan karne walon ke liye 12 second baad button dikhao
+      setTimeout(() => {
+        const qrBtn = document.getElementById("qrDoneBtn");
+        if (qrBtn) {
+          qrBtn.style.display = "block";
+          qrBtn.addEventListener("click", startAutoUnlock);
+        }
+      }, 12000);
+    }
+
+    async function init() {
+      if (!username || !prodId) {
+        paySection.innerHTML = `<p style="color:#f87171;">Invalid Product Link.</p>`;
+        return;
+      }
+
+      try {
+        const uSnap = await getDoc(doc(db, "usernames", username));
+        if (!uSnap.exists()) throw new Error("Store not found");
+        const sellerUid = uSnap.data().uid;
+
+        const [sSnap, pSnap] = await Promise.all([
+          getDoc(doc(db, "users", sellerUid)),
+          getDoc(doc(db, "users", sellerUid, "products", prodId))
+        ]);
+
+        if (!pSnap.exists()) throw new Error("Product not found");
+        sellerData = sSnap.exists() ? sSnap.data() : {};
+        productData = pSnap.data();
+
+        document.title = productData.title + " — aapka.store";
+        document.getElementById("pTitle").innerText = productData.title;
+        document.getElementById("pPrice").innerText = productData.price;
+        document.getElementById("pDesc").innerText = productData.desc || "";
+
+        if (productData.image) {
+          document.getElementById("pThumb").innerHTML = `<img src="${productData.image}" alt="${productData.title}" />`;
+        }
+
+        const isFree = (productData.price || "").toUpperCase() === "FREE";
+        if (isFree || localStorage.getItem(getUnlockKey()) === "true") {
+          showUnlockedState();
+          return;
+        }
+
+        renderUpiCheckout();
+      } catch (err) {
+        document.getElementById("pTitle").innerText = "Not Found";
+        paySection.innerHTML = `<p style="color:#f87171;">${err.message}</p>`;
+      }
+    }
+
+    init();
+  </script>
+
+</body>
+</html>

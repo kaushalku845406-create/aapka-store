@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Store — aapka.store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .store-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 18px 50px;
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .store-avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 auto 14px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .store-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .store-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .verified {
+      color: #38bdf8;
+      font-size: 1.1rem;
+    }
+
+    .store-bio {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .product-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      overflow: hidden;
+    }
+
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-body {
+      padding: 16px;
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .product-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .product-price {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .product-desc {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+
+    .powered-by {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .powered-by a {
+      color: #818cf8;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="store-container">
+    <div class="profile-header">
+      <div class="store-avatar" id="storeAvatar">A</div>
+      <h1 class="store-name">
+        <span id="storeName">Loading Store...</span>
+        <span class="verified" id="verifiedIcon" style="display:none;">✔</span>
+      </h1>
+      <p class="store-bio" id="storeBio"></p>
+    </div>
+
+    <div class="product-list" id="productList">
+      <p style="text-align:center; color: var(--muted);">Loading products...</p>
+    </div>
+
+    <div class="powered-by">
+      Powered by <a href="index.html">aapka.store</a> • Apna Store Banayein →
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const username = (params.get("u") || "demo").toLowerCase().trim();
+
+    const listEl = document.getElementById("productList");
+    const nameEl = document.getElementById("storeName");
+    const bioEl = document.getElementById("storeBio");
+    const avatarEl = document.getElementById("storeAvatar");
+    const verifiedEl = document.getElementById("verifiedIcon");
+
+    function renderProducts(products) {
+      if (products.length === 0) {
+        listEl.innerHTML = `<p style="text-align:center; color: var(--muted);">Is store mein abhi koi product nahi hai.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      products.forEach(item => {
+        const thumbHTML = item.image
+          ? `<img src="${item.image}" alt="${item.title}" />`
+          : `<span>${item.icon || "📄"}</span>`;
+
+        const isFree = (item.price || "").toUpperCase() === "FREE";
+        const btnText = isFree ? "Download Free →" : `Buy Now (${item.price}) →`;
+
+        // Real product ko product.html par bhejo, demo ko wahi rakho
+        const targetUrl = item.id
+          ? `product.html?u=${encodeURIComponent(username)}&p=${encodeURIComponent(item.id)}`
+          : (item.link || "#");
+
+        listEl.innerHTML += `
+          <div class="product-card">
+            <div class="product-thumb">${thumbHTML}</div>
+            <div class="product-body">
+              <div class="product-top">
+                <h2 class="product-title">${item.title}</h2>
+                <span class="product-price">${item.price}</span>
+              </div>
+              <p class="product-desc">${item.desc || ""}</p>
+              <a href="${targetUrl}" class="btn btn-primary btn-full">${btnText}</a>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function loadStore() {
+      if (username === "demo") {
+        nameEl.innerText = "Kaushal Notes Hub";
+        avatarEl.innerText = "K";
+        verifiedEl.style.display = "inline";
+        bioEl.innerText = "Exam-ready PDF Notes, VVI Question Banks & Study Guides • Instant Download";
+        renderProducts([
+          { title: "Complete 6-Subject Combo PDF", price: "₹49", desc: "All 6 subjects VVI subjective + objective question bank.", icon: "📚", link: "#" },
+          { title: "Single Subject VVI Question Bank", price: "₹9", desc: "Exam-focused high probability questions in easy language.", icon: "📄", link: "#" }
+        ]);
+        return;
+      }
+
+      try {
+        const uSnap = await getDoc(doc(db, "usernames", username));
+        if (!uSnap.exists()) {
+          nameEl.innerText = "Store Not Found";
+          avatarEl.innerText = "?";
+          bioEl.innerText = "Yeh store link exist nahi karta.";
+          listEl.innerHTML = `<a href="index.html" class="btn btn-primary btn-full">Apna Store Banayein →</a>`;
+          return;
+        }
+
+        const uid = uSnap.data().uid;
+        if (!uid) throw new Error("UID missing in usernames document");
+
+        const userSnap = await getDoc(doc(db, "users", uid));
+        if (userSnap.exists()) {
+          const uData = userSnap.data();
+          const displayName = uData.storeName || username;
+          nameEl.innerText = displayName;
+          bioEl.innerText = uData.bio || "";
+          verifiedEl.style.display = "inline";
+          document.title = displayName + " — aapka.store";
+
+          // Profile Photo / Brand Logo check
+          if (uData.logo) {
+            avatarEl.innerHTML = `<img src="${uData.logo}" alt="${displayName}" />`;
+          } else {
+            avatarEl.innerText = displayName.charAt(0);
+          }
+        }
+
+        let pSnap;
+        try {
+          const q = query(collection(db, "users", uid, "products"), orderBy("createdAt", "desc"));
+          pSnap = await getDocs(q);
+        } catch (orderErr) {
+          pSnap = await getDocs(collection(db, "users", uid, "products"));
+        }
+
+        const products = [];
+        pSnap.forEach(d => products.push({ id: d.id, ...d.data() }));
+        renderProducts(products);
+      } catch (err) {
+        console.error(err);
+        nameEl.innerText = "Error Loading Store";
+        listEl.innerHTML = `<p style="text-align:center; color:#f87171;">Error: ${err.message}</p>`;
+      }
+    }
+
+    loadStore();
+  </script>
+
+</body>
+</html>
