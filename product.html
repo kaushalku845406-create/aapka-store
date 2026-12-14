@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — aapka.store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .prod-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .detail-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      overflow: hidden;
+    }
+
+    .detail-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-body {
+      padding: 20px;
+    }
+
+    .price-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .detail-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    /* Sample Pages Preview Section */
+    .sample-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .sample-card h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .sample-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .sample-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .sample-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sample-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Fullscreen Zoom Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 88vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pay-card {
+      background: var(--surface);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 14px 0;
+    }
+
+    .qr-box img {
+      width: 190px;
+      height: 190px;
+      display: block;
+    }
+
+    .upi-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      display: inline-block;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .utr-box {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+      text-align: left;
+    }
+
+    .utr-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .utr-input:focus {
+      border-color: var(--primary-glow);
+    }
+
+    .status-box {
+      padding: 20px 16px;
+      border-radius: 14px;
+    }
+
+    .status-verifying {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #c7d2fe;
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="prod-container">
+    <a id="backBtn" href="index.html" class="back-link">← Back to Store</a>
+
+    <div class="detail-card">
+      <div class="detail-thumb" id="pThumb">📄</div>
+      <div class="detail-body">
+        <span class="price-badge" id="pPrice">Loading...</span>
+        <h1 class="detail-title" id="pTitle">Loading Product...</h1>
+        <p class="detail-desc" id="pDesc"></p>
+      </div>
+    </div>
+
+    <!-- Sample Pages Preview -->
+    <div class="sample-card" id="sampleSection" style="display:none;">
+      <h3>👀 Preview Sample Pages</h3>
+      <p class="sample-sub">Kisi bhi page par tap karke zoom mein dekhein</p>
+      <div class="sample-grid" id="sampleGrid"></div>
+    </div>
+
+    <!-- Payment & Live Verification Box -->
+    <div class="pay-card" id="paySection">
+      <p style="color: var(--muted);">Loading checkout...</p>
+    </div>
+  </div>
+
+  <!-- Zoom Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <img id="lightboxImg" src="" alt="Sample Page Zoom" />
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const username = (params.get("u") || "").toLowerCase().trim();
+    const prodId = (params.get("p") || "").trim();
+
+    const paySection = document.getElementById("paySection");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    if (username) {
+      document.getElementById("backBtn").href = "store.html?u=" + encodeURIComponent(username);
+    }
+
+    // Lightbox Close
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox || e.target.id === "lightboxClose") {
+        lightbox.style.display = "none";
+      }
+    });
+
+    function renderSamplePages(pages) {
+      if (!Array.isArray(pages) || pages.length === 0) return;
+
+      const section = document.getElementById("sampleSection");
+      const grid = document.getElementById("sampleGrid");
+      grid.innerHTML = "";
+
+      pages.forEach((src, idx) => {
+        const item = document.createElement("div");
+        item.className = "sample-item";
+        item.innerHTML = `
+          <img src="${src}" alt="Sample Page ${idx + 1}" />
+          <span class="sample-tag">Page ${idx + 1}</span>
+        `;
+        item.addEventListener("click", () => {
+          lightboxImg.src = src;
+          lightbox.style.display = "flex";
+        });
+        grid.appendChild(item);
+      });
+
+      section.style.display = "block";
+    }
+
+    let sellerUid = null;
+    let productData = null;
+    let sellerData = null;
+
+    function getUnlockKey() {
+      return `aapka_unlocked_${username}_${prodId}`;
+    }
+
+    function getOrderKey() {
+      return `aapka_order_${username}_${prodId}`;
+    }
+
+    function showUnlockedState() {
+      localStorage.setItem(getUnlockKey(), "true");
+      localStorage.removeItem(getOrderKey());
+      paySection.innerHTML = `
+        <div class="status-box status-approved">
+          <h3 style="margin-bottom:8px;">✅ Payment Verified! PDF Unlocked</h3>
+          <p style="font-size:0.88rem; margin-bottom:16px; color:#d1fae5;">Thank you! Neeche click karke apna PDF download karein.</p>
+          <a href="${productData.link}" target="_blank" class="btn btn-primary btn-full">📥 Open / Download PDF →</a>
+        </div>
+      `;
+    }
+
+    function showPendingState(utr) {
+      paySection.innerHTML = `
+        <div class="status-box status-verifying">
+          <div class="spinner"></div>
+          <h3 style="margin-bottom:6px;">⏳ Verifying Payment...</h3>
+          <p style="font-size:0.85rem; color:#e2e8f0; margin-bottom:8px;">
+            UTR: <strong>${utr}</strong>
+          </p>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            Seller aapka payment check kar rahe hain. Page band mat karein — approve hote hi PDF yahin apne aap unlock ho jayega!
+          </p>
+        </div>
+      `;
+    }
+
+    function listenToOrder(orderId) {
+      const orderRef = doc(db, "users", sellerUid, "orders", orderId);
+      onSnapshot(orderRef, (snap) => {
+        if (!snap.exists()) {
+          localStorage.removeItem(getOrderKey());
+          renderUpiCheckout();
+          return;
+        }
+        const order = snap.data();
+        if (order.status === "approved") {
+          showUnlockedState();
+        } else if (order.status === "rejected") {
+          localStorage.removeItem(getOrderKey());
+          paySection.innerHTML = `
+            <div class="status-box status-rejected">
+              <h3 style="margin-bottom:6px;">❌ Payment Not Found</h3>
+              <p style="font-size:0.85rem; margin-bottom:14px;">Aapka UTR verify nahi ho paya. Kripya sahi UTR daalein ya dobara pay karein.</p>
+              <button id="retryBtn" class="btn btn-primary btn-full">Try Again</button>
+            </div>
+          `;
+          document.getElementById("retryBtn").addEventListener("click", renderUpiCheckout);
+        } else {
+          showPendingState(order.utr || "Submitted");
+        }
+      });
+    }
+
+    function renderUpiCheckout() {
+      const numericPrice = (productData.price || "").replace(/[^0-9.]/g, "");
+      const upiId = sellerData.upiId || "";
+      const storeName = sellerData.storeName || username;
+
+      if (!upiId) {
+        paySection.innerHTML = `
+          <a href="${productData.link}" target="_blank" class="btn btn-primary btn-full">Buy Now (${productData.price}) →</a>
+        `;
+        return;
+      }
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(storeName)}&am=${encodeURIComponent(numericPrice)}&cu=INR&tn=${encodeURIComponent(productData.title)}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+
+      paySection.innerHTML = `
+        <h3 style="margin-bottom:6px;">🔒 Pay ${productData.price} to Unlock PDF</h3>
+        <p style="font-size:0.84rem; color:var(--muted);">Step 1: PhonePe / GPay / Paytm se payment karein</p>
+
+        <div class="qr-box">
+          <img src="${qrUrl}" alt="UPI QR Code" />
+        </div>
+        <div><span class="upi-pill">UPI: ${upiId}</span></div>
+
+        <a href="${upiUrl}" class="btn btn-primary btn-full">📱 Pay ${productData.price} via PhonePe / GPay →</a>
+
+        <form id="utrForm" class="utr-box">
+          <p style="font-size:0.86rem; font-weight:700; margin-bottom:10px; color:#c7d2fe;">
+            Step 2: Payment ke baad 12-Digit UTR Number daalein
+          </p>
+          <input type="text" id="buyerName" class="utr-input" placeholder="Aapka Naam (e.g. Rahul Kumar)" required />
+          <input type="text" id="utrInput" class="utr-input" placeholder="12-Digit UTR / Transaction ID" minlength="8" required />
+          <button type="submit" id="submitUtrBtn" class="btn btn-primary btn-full">✅ Verify Payment & Unlock PDF</button>
+        </form>
+      `;
+
+      document.getElementById("utrForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submitUtrBtn");
+        const buyerName = document.getElementById("buyerName").value.trim();
+        const utr = document.getElementById("utrInput").value.trim();
+
+        if (!buyerName || !utr) return;
+        btn.disabled = true;
+        btn.innerText = "Submitting...";
+
+        try {
+          const orderRef = await addDoc(collection(db, "users", sellerUid, "orders"), {
+            productId: prodId,
+            productTitle: productData.title,
+            price: productData.price,
+            buyerName: buyerName,
+            utr: utr,
+            status: "pending",
+            createdAt: Date.now()
+          });
+          localStorage.setItem(getOrderKey(), orderRef.id);
+          listenToOrder(orderRef.id);
+        } catch (err) {
+          alert("Error submitting UTR: " + err.message);
+          btn.disabled = false;
+          btn.innerText = "✅ Verify Payment & Unlock PDF";
+        }
+      });
+    }
+
+    async function init() {
+      if (!username || !prodId) {
+        paySection.innerHTML = `<p style="color:#f87171;">Invalid Product Link.</p>`;
+        return;
+      }
+
+      try {
+        const uSnap = await getDoc(doc(db, "usernames", username));
+        if (!uSnap.exists()) throw new Error("Store not found");
+        sellerUid = uSnap.data().uid;
+
+        const [sSnap, pSnap] = await Promise.all([
+          getDoc(doc(db, "users", sellerUid)),
+          getDoc(doc(db, "users", sellerUid, "products", prodId))
+        ]);
+
+        if (!pSnap.exists()) throw new Error("Product not found");
+        sellerData = sSnap.exists() ? sSnap.data() : {};
+        productData = pSnap.data();
+
+        document.title = productData.title + " — aapka.store";
+        document.getElementById("pTitle").innerText = productData.title;
+        document.getElementById("pPrice").innerText = productData.price;
+        document.getElementById("pDesc").innerText = productData.desc || "";
+
+        if (productData.image) {
+          document.getElementById("pThumb").innerHTML = `<img src="${productData.image}" alt="${productData.title}" />`;
+        }
+
+        // Sample Pages dikhao agar upload kiye gaye hain
+        renderSamplePages(productData.samplePages);
+
+        const isFree = (productData.price || "").toUpperCase() === "FREE";
+        if (isFree || localStorage.getItem(getUnlockKey()) === "true") {
+          showUnlockedState();
+          return;
+        }
+
+        const savedOrderId = localStorage.getItem(getOrderKey());
+        if (savedOrderId) {
+          listenToOrder(savedOrderId);
+        } else {
+          renderUpiCheckout();
+        }
+      } catch (err) {
+        document.getElementById("pTitle").innerText = "Not Found";
+        paySection.innerHTML = `<p style="color:#f87171;">${err.message}</p>`;
+      }
+    }
+
+    init();
+  </script>
+
+</body>
+</html>
