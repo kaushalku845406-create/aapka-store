@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — aapka.store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 65px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary-glow);
+    }
+
+    .forgot-row {
+      text-align: right;
+      margin-top: -6px;
+      margin-bottom: 16px;
+    }
+
+    .forgot-btn {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .forgot-btn:hover {
+      text-decoration: underline;
+    }
+
+    .auth-msg {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      text-align: center;
+      display: none;
+      padding: 10px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .msg-error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .msg-success {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">aapka<span>.store</span></a>
+    <a href="index.html" class="btn btn-outline btn-sm">← Back</a>
+  </nav>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="tab-btn active" id="loginTab">Login</button>
+        <button type="button" class="tab-btn" id="signupTab">New Account</button>
+      </div>
+
+      <form id="authForm">
+        <!-- Signup Only Fields -->
+        <div id="signupFields" style="display: none;">
+          <div class="form-group">
+            <label>Store Name</label>
+            <input type="text" id="storeNameInput" class="form-input" placeholder="e.g. Kaushal Notes Hub" />
+          </div>
+
+          <div class="form-group">
+            <label>Unique Username (aapka.store/username)</label>
+            <input type="text" id="usernameInput" class="form-input" placeholder="e.g. kaushal" />
+          </div>
+
+          <div class="form-group">
+            <label>WhatsApp / Mobile Number (10 digits)</label>
+            <input type="tel" id="phoneInput" class="form-input" placeholder="9876543210" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="emailInput" class="form-input" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="passwordInput" class="form-input" placeholder="Minimum 6 characters" required />
+        </div>
+
+        <!-- Forgot Password Link (Login Mode Only) -->
+        <div class="forgot-row" id="forgotRow">
+          <button type="button" class="forgot-btn" id="forgotBtn">Forgot Password?</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Login to Dashboard →</button>
+        <p class="auth-msg" id="authMsg"></p>
+      </form>
+    </div>
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      sendEmailVerification,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Sirf verified user ko hi seedha dashboard bhejo
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.emailVerified) {
+        window.location.href = "dashboard.html";
+      }
+    });
+
+    let mode = "login";
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const signupFields = document.getElementById("signupFields");
+    const forgotRow = document.getElementById("forgotRow");
+    const forgotBtn = document.getElementById("forgotBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const authMsg = document.getElementById("authMsg");
+
+    function showMsg(text, isError = false) {
+      authMsg.style.display = "block";
+      authMsg.className = "auth-msg " + (isError ? "msg-error" : "msg-success");
+      authMsg.innerText = text;
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      loginTab.classList.toggle("active", mode === "login");
+      signupTab.classList.toggle("active", mode === "signup");
+      signupFields.style.display = mode === "signup" ? "block" : "none";
+      forgotRow.style.display = mode === "login" ? "block" : "none";
+      submitBtn.innerText = mode === "login" ? "Login to Dashboard →" : "Create My Store →";
+      authMsg.style.display = "none";
+    }
+
+    loginTab.addEventListener("click", () => switchMode("login"));
+    signupTab.addEventListener("click", () => switchMode("signup"));
+
+    // Forgot Password Handler
+    forgotBtn.addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      if (!email) {
+        showMsg("Pehle upar apna Email Address daalein, phir Forgot Password dabayein.", true);
+        document.getElementById("emailInput").focus();
+        return;
+      }
+
+      forgotBtn.disabled = true;
+      forgotBtn.innerText = "Sending link...";
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMsg("✅ Password reset link aapke email par bhej diya gaya hai! Inbox ya Spam folder check karein.");
+      } catch (err) {
+        showMsg(err.message.replace("Firebase: ", ""), true);
+      } finally {
+        forgotBtn.disabled = false;
+        forgotBtn.innerText = "Forgot Password?";
+      }
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Please wait...";
+
+      try {
+        if (mode === "signup") {
+          const storeName = document.getElementById("storeNameInput").value.trim();
+          const username = document.getElementById("usernameInput").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+          const phone = document.getElementById("phoneInput").value.trim();
+
+          if (!storeName || !username) {
+            throw new Error("Store Name aur Username zaroori hai.");
+          }
+          if (!/^[0-9]{10}$/.test(phone)) {
+            throw new Error("Sahi 10-digit mobile number daalein.");
+          }
+
+          // Check username available hai ya nahi
+          const uSnap = await getDoc(doc(db, "usernames", username));
+          if (uSnap.exists()) {
+            throw new Error("Yeh username pehle se kisi ne le liya hai. Doosra try karein.");
+          }
+
+          // Account create karo
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const uid = cred.user.uid;
+
+          // Firestore mein profile aur username save karo
+          await setDoc(doc(db, "users", uid), {
+            storeName,
+            username,
+            phone,
+            email,
+            bio: "Digital Products & PDF Notes • Instant Download",
+            createdAt: Date.now()
+          });
+
+          await setDoc(doc(db, "usernames", username), { uid });
+
+          // Verification Email bhejo aur turant logout kar do
+          await sendEmailVerification(cred.user);
+          await signOut(auth);
+
+          switchMode("login");
+          showMsg("✅ Account ban gaya! Aapke email par Verification Link bheja gaya hai. Inbox/Spam check karke verify karein, phir Login karein.");
+          submitBtn.disabled = false;
+          submitBtn.innerText = "Login to Dashboard →";
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+
+          // Check email verified hai ya nahi
+          if (!cred.user.emailVerified) {
+            await sendEmailVerification(cred.user);
+            await signOut(auth);
+            throw new Error("Aapka email verify nahi hai! Humne naya Verification Link bhej diya hai — Inbox ya Spam folder check karke verify karein, phir Login karein.");
+          }
+
+          showMsg("Login successful! Redirecting...");
+          window.location.href = "dashboard.html";
+        }
+      } catch (err) {
+        showMsg(err.message.replace("Firebase: ", ""), true);
+        submitBtn.disabled = false;
+        submitBtn.innerText = mode === "login" ? "Login to Dashboard →" : "Create My Store →";
+      }
+    });
+  </script>
+
+</body>
+</html>
