@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Dashboard — aapka.store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #060913; color: #f8fafc; overflow-x: hidden; }
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.1), transparent 36%);
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .inp {
+      width: 100%; padding: 10px 13px; border-radius: 12px; background: #090e1a;
+      border: 1px solid rgba(148, 163, 184, 0.2); color: #f8fafc; font-size: 0.88rem; outline: none;
+    }
+    .inp:focus { border-color: #818cf8; }
+    .inp:disabled { opacity: 0.55; cursor: not-allowed; }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen antialiased pb-16">
+
+  <nav class="sticky top-0 z-40 glass border-b border-slate-800/70">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 font-black text-xl tracking-tight">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center text-white text-sm">a</span>
+        <span>aapka<span class="text-cyan-400">.store</span></span>
+      </a>
+      <button id="logoutBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-red-500/20 border border-slate-700 text-xs font-bold text-slate-200">Logout</button>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5">
+    <div id="loadingBox" class="text-center py-16 text-sm text-slate-400">Loading dashboard...</div>
+
+    <div id="mainDashboard" class="hidden space-y-5">
+      <div class="flex justify-end">
+        <span id="planValidityBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/35 text-amber-300">🆓 Free Plan (1 Product)</span>
+      </div>
+
+      <!-- Live Store Link -->
+      <section class="glass rounded-3xl p-5 border-indigo-500/35 space-y-3">
+        <p class="text-xs font-bold text-indigo-300">🚀 Aapka Live Store Link</p>
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm break-all">
+          https://aapka.store/<strong id="liveUsername" class="text-cyan-400">...</strong>
+        </div>
+        <div class="flex gap-2.5">
+          <button id="copyBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">📋 Copy Link</button>
+          <a id="viewStoreBtn" href="store.html" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-center text-xs font-extrabold text-white">👁️ View Store →</a>
+        </div>
+      </section>
+            <!-- Auto-Unlock Setup -->
+      <section class="glass rounded-3xl p-5 border-emerald-500/35 space-y-3">
+        <p class="text-sm font-extrabold text-emerald-300">⚡ Instant Auto-Unlock Setup (0% Fee)</p>
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs break-all">
+          Store UID: <strong id="storeUidText" class="text-emerald-400">Loading...</strong>
+        </div>
+        <div class="flex gap-2.5">
+          <button id="copyUidBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">📋 Copy Store UID</button>
+          <a href="aapka-store-pay.apk" download class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-center text-xs font-extrabold text-white">📲 Download Pay App</a>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          1. Pay App install karein → 2. Store UID paste karke Save karein → 3. Notification Access ON karein. Payment aate hi PDF 2 second mein unlock hoga!
+        </p>
+      </section>
+
+      <!-- Pending Payments -->
+      <section class="glass rounded-3xl p-5 border-amber-500/30">
+        <h2 class="text-base font-extrabold mb-3">🔔 Pending Payments (<span id="orderCount">0</span>)</h2>
+        <div id="ordersList" class="space-y-3">
+          <p class="text-xs text-slate-400">Koi pending payment nahi hai.</p>
+        </div>
+      </section>
+
+      <!-- Store Profile, Banner & Direct UPI -->
+      <section class="glass rounded-3xl p-5">
+        <h2 class="text-base font-extrabold mb-4">⚙️ Store Profile, Banner & Direct UPI</h2>
+        <form id="profileForm" class="space-y-3.5">
+          <!-- Banner Upload -->
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">🖼️ Store Banner Image (Optional — Wide Cover)</label>
+            <div id="bannerPreviewBox" class="hidden w-full h-28 rounded-2xl overflow-hidden border border-slate-700 mb-2">
+              <img id="bannerPreviewImg" src="" class="w-full h-full object-cover" />
+            </div>
+            <input type="file" id="pBannerFile" accept="image/*" class="text-xs text-slate-400 w-full" />
+          </div>
+
+          <!-- Logo Upload -->
+          <div class="flex items-center gap-3.5 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+            <div id="logoPreview" class="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-xl font-black text-white overflow-hidden shrink-0 uppercase">A</div>
+            <div class="flex-1 min-w-0">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Profile Photo / Brand Logo</label>
+              <input type="file" id="pLogoFile" accept="image/*" class="text-xs text-slate-400 w-full" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Store Name</label>
+              <input type="text" id="pName" class="inp" placeholder="Apna Store Name" required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Username</label>
+              <input type="text" id="pUser" class="inp" placeholder="e.g. kaushal80" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Your UPI ID (0% Commission Direct Bank)</label>
+            <input type="text" id="pUpi" class="inp" placeholder="e.g. kaushal@ybl" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Short Bio</label>
+            <input type="text" id="pBio" class="inp" placeholder="PDF Notes & Exam Guides • Instant Download" />
+          </div>
+
+          <button type="submit" id="saveProfileBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs font-extrabold shadow-lg">💾 Save Profile & Banner</button>
+        </form>
+      </section>
+            <!-- Add Digital Product -->
+      <section class="glass rounded-3xl p-5">
+        <h2 class="text-base font-extrabold mb-4">➕ Add Digital Product (16:9 / 9:16)</h2>
+
+        <div id="upgradeBox" class="hidden rounded-2xl p-5 text-center bg-slate-950/80 border border-indigo-500/40 space-y-3">
+          <div class="text-3xl">🔒</div>
+          <h3 class="text-base font-extrabold">1 Free Product Limit Poori Ho Gayi!</h3>
+          <p class="text-xs text-slate-400">Unlimited products ke liye Pro Plan activate karein.</p>
+          <div class="text-3xl font-black text-emerald-400">₹99 <span class="text-xs text-slate-400 font-semibold">/ 1 Year</span></div>
+          <a id="activatePayBtn" href="https://rzp.io/rzp/hatoIzi" class="block w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold">🚀 Pay ₹99 & Unlock Unlimited →</a>
+        </div>
+
+        <form id="productForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Product Title</label>
+            <input type="text" id="prodTitle" class="inp" placeholder="e.g. Complete 6-Subject Combo PDF" required />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Price (₹ ya FREE)</label>
+              <input type="text" id="prodPrice" class="inp" placeholder="₹49" required />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Thumbnail Ratio</label>
+              <select id="prodRatio" class="inp">
+                <option value="16:9">▭ 16:9 Wide</option>
+                <option value="9:16">▯ 9:16 Poster</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Thumbnail Image (Optional)</label>
+            <input type="file" id="prodImgFile" accept="image/*" class="text-xs text-slate-400 w-full" />
+            <div id="thumbPreviewBox" class="hidden mt-2 rounded-xl overflow-hidden border border-slate-700 max-h-48">
+              <img id="thumbPreviewImg" src="" class="w-full h-full object-cover" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">👀 Sample Pages Preview (Max 3 Photos)</label>
+            <input type="file" id="prodSampleFiles" accept="image/*" multiple class="text-xs text-slate-400 w-full" />
+            <div id="samplePreviewRow" class="hidden grid-cols-3 gap-2 mt-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">PDF Description</label>
+            <input type="text" id="prodDesc" class="inp" placeholder="120+ Pages • Hindi + English Medium" required />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Google Drive PDF / Download Link</label>
+            <input type="url" id="prodLink" class="inp" placeholder="https://drive.google.com/..." required />
+          </div>
+
+          <button type="submit" id="addProdBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">➕ Add Product to Store</button>
+        </form>
+      </section>
+            <!-- Quick Product Shorts Manager -->
+      <section class="glass rounded-3xl p-5 border-pink-500/30">
+        <h2 class="text-base font-extrabold mb-1">🎬 Quick Product Shorts (9:16)</h2>
+        <p class="text-xs text-slate-400 mb-4">YouTube Shorts / Reels / Drive video link daalein</p>
+
+        <form id="shortForm" class="space-y-3 mb-5">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Short Video Title</label>
+            <input type="text" id="shortTitle" class="inp" placeholder="e.g. Hindi AEC PDF ke andar kya hai?" required />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Duration</label>
+              <input type="text" id="shortDur" class="inp" placeholder="0:30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Linked Price</label>
+              <input type="text" id="shortPrice" class="inp" placeholder="₹49" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Video Link (YouTube Shorts / Instagram / Drive)</label>
+            <input type="url" id="shortLink" class="inp" placeholder="https://youtube.com/shorts/..." required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">9:16 Cover Thumbnail (Optional)</label>
+            <input type="file" id="shortThumbFile" accept="image/*" class="text-xs text-slate-400 w-full" />
+          </div>
+          <button type="submit" id="addShortBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-pink-600 to-indigo-600 text-white text-xs font-extrabold">🎬 Publish Short</button>
+        </form>
+
+        <div id="myShortsList" class="space-y-2.5">
+          <p class="text-xs text-slate-400">Abhi koi short add nahi kiya hai.</p>
+        </div>
+      </section>
+
+      <!-- Added Products List -->
+      <section class="glass rounded-3xl p-5">
+        <h2 class="text-base font-extrabold mb-3">📦 Your Digital Products (<span id="prodCount">0</span>)</h2>
+        <div id="myProductsList" class="space-y-2.5">
+          <p class="text-xs text-slate-400">Loading products...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-xl">Saved!</div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, deleteDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const RAZORPAY_99_LINK = "https://rzp.io/rzp/hatoIzi";
+    const ACTIVATION_SECRET = "AAPKA99PRO";
+    const FOUNDER_USERNAMES = ["kaushal80"];
+    const FREE_PRODUCT_LIMIT = 1;
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    });
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUid = null, currentUsername = "", isUserPlanActive = false, currentProductCount = 0;
+    let currentLogoBase64 = "", currentBannerBase64 = "", currentProdThumbBase64 = "", currentShortThumbBase64 = "";
+    let currentSamplePages = [], ordersUnsub = null;
+
+    document.getElementById("activatePayBtn").href = RAZORPAY_99_LINK;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg; t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function compressCover(file, targetW, targetH, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = targetW; c.height = targetH;
+            const s = Math.max(targetW / img.width, targetH / img.height);
+            const w = img.width * s, h = img.height * s;
+            c.getContext("2d").drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("pBannerFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      currentBannerBase64 = await compressCover(f, 960, 320, 0.72);
+      document.getElementById("bannerPreviewImg").src = currentBannerBase64;
+      document.getElementById("bannerPreviewBox").classList.remove("hidden");
+      showToast("Banner ready! Save Profile dabao.");
+    });
+
+    document.getElementById("pLogoFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      currentLogoBase64 = await compressCover(f, 220, 220, 0.75);
+      document.getElementById("logoPreview").innerHTML = `<img src="${currentLogoBase64}" class="w-full h-full object-cover" />`;
+      showToast("Logo ready! Save Profile dabao.");
+    });
+
+    document.getElementById("prodImgFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      const box = document.getElementById("thumbPreviewBox");
+      if (!f) { currentProdThumbBase64 = ""; box.classList.add("hidden"); return; }
+      const ratio = document.getElementById("prodRatio").value;
+      currentProdThumbBase64 = ratio === "9:16"
+        ? await compressCover(f, 360, 640, 0.72)
+        : await compressCover(f, 640, 360, 0.72);
+      document.getElementById("thumbPreviewImg").src = currentProdThumbBase64;
+      box.classList.remove("hidden");
+      showToast(`${ratio} Thumbnail Ready!`);
+    });
+
+    document.getElementById("shortThumbFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) { currentShortThumbBase64 = ""; return; }
+      currentShortThumbBase64 = await compressCover(f, 320, 568, 0.68);
+      showToast("9:16 Short Cover Ready!");
+    });
+
+    document.getElementById("prodSampleFiles").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 3);
+      const row = document.getElementById("samplePreviewRow");
+      if (!files.length) { currentSamplePages = []; row.classList.add("hidden"); return; }
+      currentSamplePages = await Promise.all(files.map((f) => compressCover(f, 540, 720, 0.65)));
+      row.innerHTML = currentSamplePages.map((s) => `<div class="rounded-lg overflow-hidden aspect-[3/4] border border-slate-700"><img src="${s}" class="w-full h-full object-cover" /></div>`).join("");
+      row.classList.remove("hidden"); row.classList.add("grid");
+      showToast(`${currentSamplePages.length} Sample Page(s) Ready!`);
+    });
+        function updateProductFormAccess() {
+      const locked = !isUserPlanActive && currentProductCount >= FREE_PRODUCT_LIMIT;
+      document.getElementById("productForm").classList.toggle("hidden", locked);
+      document.getElementById("upgradeBox").classList.toggle("hidden", !locked);
+    }
+
+    function listenPendingOrders() {
+      if (ordersUnsub) ordersUnsub();
+      ordersUnsub = onSnapshot(collection(db, "users", currentUid, "orders"), (snap) => {
+        const pending = [];
+        snap.forEach((d) => { if (d.data().status === "pending") pending.push({ id: d.id, ...d.data() }); });
+        pending.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("orderCount").innerText = pending.length;
+        const box = document.getElementById("ordersList");
+        if (!pending.length) { box.innerHTML = `<p class="text-xs text-slate-400">Koi pending payment nahi hai.</p>`; return; }
+        box.innerHTML = pending.map((o) => `
+          <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-amber-500/30 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <h4 class="text-sm font-bold">${o.buyerName || "Student"}</h4>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">${o.price || ""}</span>
+            </div>
+            <p class="text-xs text-slate-400">📄 ${o.productTitle || "PDF"}<br/>🔢 UTR: <strong class="text-amber-300">${o.utr || "N/A"}</strong></p>
+            <div class="flex gap-2">
+              <button onclick="updateOrderStatus('${o.id}','approved')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">✅ Approve</button>
+              <button onclick="updateOrderStatus('${o.id}','rejected')" class="px-3.5 py-2 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30 text-xs font-bold">❌ Reject</button>
+            </div>
+          </div>
+        `).join("");
+      });
+    }
+
+    window.updateOrderStatus = async (id, status) => {
+      await updateDoc(doc(db, "users", currentUid, "orders", id), { status, updatedAt: Date.now() });
+      showToast(status === "approved" ? "✅ Approved!" : "❌ Rejected!");
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = "login.html"; return; }
+      currentUid = user.uid;
+      if (new URLSearchParams(window.location.search).get("activate") === ACTIVATION_SECRET) {
+        await setDoc(doc(db, "users", currentUid), {
+          planStatus: "active", planExpiry: Date.now() + 365 * 86400000, activatedAt: Date.now()
+        }, { merge: true });
+        window.history.replaceState({}, document.title, "dashboard.html");
+        showToast("🎉 Pro Plan Activated for 1 Year!");
+      }
+      await loadUserProfile();
+    });
+
+    async function loadUserProfile() {
+      const snap = await getDoc(doc(db, "users", currentUid));
+      const d = snap.exists() ? snap.data() : {};
+      currentUsername = (d.username || "").toLowerCase().trim();
+      const isFounder = FOUNDER_USERNAMES.includes(currentUsername);
+      isUserPlanActive = (d.planExpiry && d.planExpiry > Date.now()) || isFounder;
+
+      document.getElementById("loadingBox").classList.add("hidden");
+      document.getElementById("mainDashboard").classList.remove("hidden");
+      document.getElementById("storeUidText").innerText = currentUid;
+
+      const badge = document.getElementById("planValidityBadge");
+      if (isFounder) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300";
+        badge.innerText = "👑 Founder Lifetime Plan";
+      } else if (isUserPlanActive) {
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300";
+        badge.innerText = `✅ Pro Plan till ${new Date(d.planExpiry).toLocaleDateString("en-IN")}`;
+      }
+
+      currentLogoBase64 = d.logo || "";
+      currentBannerBase64 = d.banner || "";
+      document.getElementById("pName").value = d.storeName || "";
+      document.getElementById("pUser").value = currentUsername;
+      if (currentUsername) document.getElementById("pUser").disabled = true;
+      document.getElementById("pUpi").value = d.upiId || "";
+      document.getElementById("pBio").value = d.bio || "";
+      document.getElementById("liveUsername").innerText = currentUsername || "...";
+      document.getElementById("viewStoreBtn").href = "store.html?u=" + encodeURIComponent(currentUsername);
+
+      if (currentLogoBase64) document.getElementById("logoPreview").innerHTML = `<img src="${currentLogoBase64}" class="w-full h-full object-cover" />`;
+      else document.getElementById("logoPreview").innerText = (d.storeName || currentUsername || "A").charAt(0);
+
+      if (currentBannerBase64) {
+        document.getElementById("bannerPreviewImg").src = currentBannerBase64;
+        document.getElementById("bannerPreviewBox").classList.remove("hidden");
+      }
+      if (currentUsername) await setDoc(doc(db, "usernames", currentUsername), { uid: currentUid }, { merge: true });
+
+      listenPendingOrders();
+      await Promise.all([loadProducts(), loadShorts()]);
+    }
+
+    async function loadProducts() {
+      let snap;
+      try { snap = await getDocs(query(collection(db, "users", currentUid, "products"), orderBy("createdAt", "desc"))); }
+      catch { snap = await getDocs(collection(db, "users", currentUid, "products")); }
+      currentProductCount = snap.size;
+      document.getElementById("prodCount").innerText = currentProductCount;
+      updateProductFormAccess();
+      const box = document.getElementById("myProductsList");
+      if (snap.empty) { box.innerHTML = `<p class="text-xs text-slate-400">Abhi koi product nahi hai.</p>`; return; }
+      box.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const p = docSnap.data();
+        box.innerHTML += `
+          <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex justify-between items-center gap-3">
+            <div>
+              <h4 class="text-sm font-bold">${p.title}</h4>
+              <p class="text-xs text-emerald-400 font-bold">${p.price} • <span class="text-cyan-400">${p.ratio || "16:9"}</span></p>
+            </div>
+            <button onclick="deleteProduct('${docSnap.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 text-xs font-bold">Delete</button>
+          </div>`;
+      });
+    }
+
+    async function loadShorts() {
+      const box = document.getElementById("myShortsList");
+      try {
+        const snap = await getDocs(collection(db, "users", currentUid, "shorts"));
+        if (snap.empty) { box.innerHTML = `<p class="text-xs text-slate-400">Abhi koi short add nahi kiya hai.</p>`; return; }
+        box.innerHTML = "";
+        snap.forEach((d) => {
+          const s = d.data();
+          box.innerHTML += `
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex justify-between items-center gap-2">
+              <div><h4 class="text-xs font-bold">${s.title}</h4><p class="text-[11px] text-pink-300">${s.duration || "0:30"} • ${s.price || ""}</p></div>
+              <button onclick="deleteShort('${d.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 text-xs font-bold">Delete</button>
+            </div>`;
+        });
+      } catch { box.innerHTML = `<p class="text-xs text-slate-400">Firestore Rules mein shorts rule publish karein.</p>`; }
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true; btn.innerText = "Saving...";
+      try {
+        const cleanUser = document.getElementById("pUser").value.toLowerCase().trim().replace(/[^a-z0-9_-]/g, "");
+        if (!cleanUser) { showToast("Valid username daalo!"); return; }
+        currentUsername = cleanUser;
+        await setDoc(doc(db, "users", currentUid), {
+          username: cleanUser, storeName: document.getElementById("pName").value.trim(),
+          upiId: document.getElementById("pUpi").value.trim(), bio: document.getElementById("pBio").value.trim(),
+          logo: currentLogoBase64, banner: currentBannerBase64
+        }, { merge: true });
+        await setDoc(doc(db, "usernames", cleanUser), { uid: currentUid }, { merge: true });
+        document.getElementById("pUser").disabled = true;
+        document.getElementById("liveUsername").innerText = cleanUser;
+        document.getElementById("viewStoreBtn").href = "store.html?u=" + encodeURIComponent(cleanUser);
+        showToast("✅ Profile & Banner Saved!");
+      } catch (err) { showToast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "💾 Save Profile & Banner"; }
+    });
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isUserPlanActive && currentProductCount >= FREE_PRODUCT_LIMIT) { updateProductFormAccess(); return; }
+      const btn = document.getElementById("addProdBtn");
+      btn.disabled = true; btn.innerText = "Adding...";
+      try {
+        await addDoc(collection(db, "users", currentUid, "products"), {
+          title: document.getElementById("prodTitle").value.trim(),
+          price: document.getElementById("prodPrice").value.trim(),
+          ratio: document.getElementById("prodRatio").value,
+          image: currentProdThumbBase64, samplePages: currentSamplePages,
+          desc: document.getElementById("prodDesc").value.trim(),
+          link: document.getElementById("prodLink").value.trim(), createdAt: Date.now()
+        });
+        e.target.reset(); currentProdThumbBase64 = ""; currentSamplePages = [];
+        document.getElementById("thumbPreviewBox").classList.add("hidden");
+        document.getElementById("samplePreviewRow").classList.add("hidden");
+        await loadProducts(); showToast("✅ Product Added!");
+      } catch { showToast("Error adding product!"); }
+      finally { btn.disabled = false; btn.innerText = "➕ Add Product to Store"; }
+    });
+
+    document.getElementById("shortForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("addShortBtn");
+      btn.disabled = true; btn.innerText = "Publishing...";
+      try {
+        await addDoc(collection(db, "users", currentUid, "shorts"), {
+          title: document.getElementById("shortTitle").value.trim(),
+          duration: document.getElementById("shortDur").value.trim() || "0:30",
+          price: document.getElementById("shortPrice").value.trim(),
+          link: document.getElementById("shortLink").value.trim(),
+          thumb: currentShortThumbBase64, createdAt: Date.now()
+        });
+        e.target.reset(); currentShortThumbBase64 = "";
+        await loadShorts(); showToast("🎬 Short Published!");
+      } catch (err) { showToast("Error: " + err.message); }
+      finally { btn.disabled = false; btn.innerText = "🎬 Publish Short"; }
+    });
+
+    window.deleteProduct = async (id) => {
+      if (!confirm("Product delete karna hai?")) return;
+      await deleteDoc(doc(db, "users", currentUid, "products", id));
+      await loadProducts(); showToast("Product Deleted!");
+    };
+    window.deleteShort = async (id) => {
+      if (!confirm("Short delete karna hai?")) return;
+      await deleteDoc(doc(db, "users", currentUid, "shorts", id));
+      await loadShorts(); showToast("Short Deleted!");
+    };
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText("https://aapka.store/" + currentUsername); showToast("Link Copied!");
+    });
+    document.getElementById("copyUidBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(currentUid); showToast("Store UID Copied!");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (ordersUnsub) ordersUnsub(); await signOut(auth); window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
