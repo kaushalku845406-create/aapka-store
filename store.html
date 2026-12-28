@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Store — aapka.store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060913;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.12), transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.1), transparent 45%);
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .banner-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.08) 48%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmerSlide 5.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes shimmerSlide {
+      0% { transform: translateX(-100%); }
+      45%, 100% { transform: translateX(120%); }
+    }
+    .marquee-wrap {
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 14px;
+      animation: marqueeScroll 26s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .product-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(129, 140, 248, 0.45);
+      box-shadow: 0 18px 40px -12px rgba(79, 70, 229, 0.28);
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen antialiased selection:bg-indigo-500/30">
+
+  <!-- Top Sticky Navbar -->
+  <nav class="sticky top-0 z-40 glass border-b border-slate-800/70">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2 font-black text-xl tracking-tight">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center text-white text-sm shadow-lg shadow-indigo-500/30">a</span>
+        <span>aapka<span class="text-cyan-400">.store</span></span>
+      </a>
+      <a href="dashboard.html" class="px-3.5 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/35 text-indigo-300 text-xs font-bold transition">
+        ⚙️ Creator Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main Storefront Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-20">
+
+    <!-- Storefront Header (Banner + Overlapping Circular Logo) -->
+    <header class="glass rounded-3xl overflow-hidden shadow-2xl shadow-black/50 mb-6">
+      <div class="relative h-40 sm:h-56 w-full banner-shimmer overflow-hidden bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950">
+        <img id="storeBannerImg" src="" alt="Store Banner" class="hidden w-full h-full object-cover" />
+        <div id="defaultBannerArt" class="absolute inset-0 opacity-60">
+          <div class="absolute -top-12 -left-10 w-64 h-64 rounded-full bg-indigo-600/40 blur-3xl"></div>
+          <div class="absolute top-6 right-10 w-56 h-56 rounded-full bg-cyan-500/30 blur-3xl"></div>
+          <div class="absolute -bottom-10 left-1/2 w-60 h-60 rounded-full bg-emerald-500/25 blur-3xl"></div>
+          <div class="absolute inset-0 flex items-center justify-end pr-6 sm:pr-10 pointer-events-none select-none">
+            <div class="text-right hidden sm:block">
+              <p class="text-xs uppercase tracking-[0.25em] text-cyan-300/80 font-bold">Official Digital Storefront</p>
+              <p class="text-2xl font-black text-white/90 mt-1">Instant Notes & PDFs</p>
+            </div>
+          </div>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0d1424] via-transparent to-transparent"></div>
+        <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Store
+        </div>
+      </div>
+
+      <div class="px-5 sm:px-8 pb-6 -mt-12 sm:-mt-14 relative z-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex items-end gap-4">
+            <div class="relative shrink-0">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-indigo-500 via-cyan-400 to-emerald-400 shadow-xl shadow-indigo-950/80">
+                <div id="storeAvatar" class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-3xl sm:text-4xl font-black text-white overflow-hidden uppercase">
+                  A
+                </div>
+              </div>
+              <span id="verifiedIcon" style="display:none;" title="Verified Creator" class="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-cyan-500 border-2 border-[#0d1424] flex items-center justify-center text-slate-950 text-xs font-black shadow-md">✓</span>
+            </div>
+
+            <div class="pb-1">
+              <h1 id="storeName" class="text-xl sm:text-2xl font-black tracking-tight text-white">Loading Store...</h1>
+              <p id="storeHandle" class="text-xs sm:text-sm font-semibold text-cyan-400">aapka.store</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="copyStoreLink()" class="px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
+              🔗 Copy Store Link
+            </button>
+          </div>
+        </div>
+
+        <p id="storeBio" class="text-sm text-slate-300 mt-4 leading-relaxed max-w-2xl"></p>
+
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold">⚡ 0% Commission</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">🔒 Direct UPI</span>
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">📥 Instant PDF</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auto-Scrolling Marquee Strip -->
+    <div class="marquee-wrap glass rounded-2xl py-3 px-2 mb-8 border border-indigo-500/20">
+      <div class="marquee-track text-xs sm:text-sm font-bold text-slate-200">
+        <span class="px-3.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">⚡ Instant Auto-Unlock PDF</span>
+        <span class="px-3.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">🔒 0% Commission Direct UPI</span>
+        <span class="px-3.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">👀 Free Sample Pages Preview</span>
+        <span class="px-3.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">📚 Verified Creator Notes</span>
+        <span class="px-3.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">⚡ Instant Auto-Unlock PDF</span>
+        <span class="px-3.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">🔒 0% Commission Direct UPI</span>
+        <span class="px-3.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">👀 Free Sample Pages Preview</span>
+        <span class="px-3.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">📚 Verified Creator Notes</span>
+      </div>
+    </div>
+        <!-- Quick Product Shorts Section (9:16 Carousel) -->
+    <section id="shortsSection" class="mb-10">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">🎬 Quick Product Shorts</h2>
+          <p class="text-xs text-slate-400">PDF kharidne se pehle short preview dekhein</p>
+        </div>
+      </div>
+      <div id="shortsCarousel" class="flex gap-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory">
+        <div class="glass rounded-2xl p-5 text-xs text-slate-400 w-full text-center">
+          Abhi koi short video upload nahi kiya gaya hai.
+        </div>
+      </div>
+    </section>
+
+    <!-- Flexible Product Listings (16:9 & 9:16) -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">📚 Digital Products & Notes</h2>
+          <p class="text-xs text-slate-400">16:9 Wide aur 9:16 Poster — dono formats supported</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-md shadow-indigo-500/30">All Products</button>
+          <button data-filter="16:9" onclick="setFilter('16:9')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-indigo-500/50">▭ 16:9 Wide</button>
+          <button data-filter="9:16" onclick="setFilter('9:16')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/50">▯ 9:16 Poster</button>
+          <button data-filter="free" onclick="setFilter('free')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/50">🎁 Free</button>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+        <div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-slate-400">Loading products...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/70 py-6 text-center text-xs text-slate-500">
+    Powered by <a href="index.html" class="text-white font-bold">aapka<span class="text-cyan-400">.store</span></a> • <a href="index.html" class="text-indigo-400 font-semibold">Apna Store Banayein →</a>
+  </footer>
+
+  <!-- Sample Pages Lightbox Modal -->
+  <div id="sampleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div class="w-full max-w-md glass rounded-3xl p-4 border border-slate-700 relative">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 id="sampleModalTitle" class="text-sm font-extrabold text-white line-clamp-1">Sample Preview</h3>
+          <p id="samplePageCounter" class="text-xs text-cyan-400 font-semibold">Page 1</p>
+        </div>
+        <button onclick="closeSampleModal()" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="w-full aspect-[3/4] max-h-[65vh] rounded-2xl bg-slate-950 overflow-hidden border border-slate-800 flex items-center justify-center">
+        <img id="sampleModalImg" src="" alt="Sample Page" class="w-full h-full object-contain" />
+      </div>
+      <div class="flex items-center justify-between gap-3 mt-4">
+        <button onclick="changeSamplePage(-1)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">← Prev</button>
+        <button onclick="changeSamplePage(1)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-xl">
+    Copied!
+  </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCuEgNhOUPRN7M23VM-VtYNM2XmNxRa6Wg",
+      authDomain: "aapka-store-9e253.firebaseapp.com",
+      projectId: "aapka-store-9e253",
+      storageBucket: "aapka-store-9e253.firebasestorage.app",
+      messagingSenderId: "13962506811",
+      appId: "1:13962506811:web:c46b535dcbc605c813621e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const username = (params.get("u") || "demo").toLowerCase().trim();
+
+    let allProducts = [];
+    let currentFilter = "all";
+    let activeSamplePages = [];
+    let activeSampleIdx = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    window.copyStoreLink = () => {
+      const url = `https://aapka.store/${username}`;
+      navigator.clipboard.writeText(url);
+      showToast("🔗 Store link copied!");
+    };
+
+    window.setFilter = (f) => {
+      currentFilter = f;
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        const active = btn.dataset.filter === f;
+        btn.className = active
+          ? "filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
+          : "filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-indigo-500/50";
+      });
+      renderProducts();
+    };
+
+    function renderShorts(shorts) {
+      const wrap = document.getElementById("shortsCarousel");
+      if (!shorts || shorts.length === 0) {
+        wrap.innerHTML = `<div class="glass rounded-2xl p-5 text-xs text-slate-400 w-full text-center">Abhi koi short video upload nahi kiya gaya hai.</div>`;
+        return;
+      }
+      wrap.innerHTML = shorts.map((s) => `
+        <a href="${s.link || '#'}" target="_blank" class="snap-start shrink-0 w-40 sm:w-44 aspect-[9/16] rounded-2xl overflow-hidden relative group border border-slate-800 hover:border-indigo-400/60 transition-all shadow-lg bg-gradient-to-br from-indigo-700 via-purple-800 to-slate-950 block">
+          ${s.thumb ? `<img src="${s.thumb}" class="w-full h-full object-cover" />` : ""}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30"></div>
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full bg-black/60 text-[10px] font-bold text-white">▶ ${s.duration || "0:30"}</span>
+            ${s.price ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/90 text-[10px] font-extrabold text-slate-950">${s.price}</span>` : ""}
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-11 h-11 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white text-sm">▶</div>
+          </div>
+          <div class="absolute bottom-0 inset-x-0 p-3">
+            <p class="text-xs font-bold text-white leading-snug line-clamp-2">${s.title || "Product Preview"}</p>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const filtered = allProducts.filter((p) => {
+        const ratio = p.ratio || "16:9";
+        if (currentFilter === "all") return true;
+        if (currentFilter === "free") return (p.price || "").toUpperCase() === "FREE";
+        return ratio === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-slate-400">Is category mein abhi koi product nahi hai.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const ratio = p.ratio || "16:9";
+        const isVertical = ratio === "9:16";
+        const aspectClass = isVertical ? "aspect-[9/16] max-h-[360px]" : "aspect-[16/9]";
+        const isFree = (p.price || "").toUpperCase() === "FREE";
+        const hasSamples = Array.isArray(p.samplePages) && p.samplePages.length > 0;
+        const targetUrl = p.id
+          ? `product.html?u=${encodeURIComponent(username)}&p=${encodeURIComponent(p.id)}`
+          : (p.link || "#");
+
+        const thumbHTML = p.image
+          ? `<img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full bg-gradient-to-br from-indigo-600/80 via-violet-700/70 to-slate-900 flex flex-col items-center justify-center p-5 text-center">
+               <span class="text-3xl mb-2">${isVertical ? "📱" : "📘"}</span>
+               <span class="text-xs font-extrabold uppercase tracking-widest text-white/80">${ratio} PDF</span>
+             </div>`;
+
+        return `
+          <article class="product-card glass rounded-3xl overflow-hidden flex flex-col">
+            <div class="relative w-full ${aspectClass} overflow-hidden bg-slate-900">
+              ${thumbHTML}
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+              <span class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-slate-950/75 text-[10px] font-bold text-cyan-300 border border-cyan-500/30">${ratio}</span>
+              <span class="absolute bottom-3 left-3 px-3 py-1 rounded-xl ${isFree ? "bg-emerald-500 text-slate-950" : "bg-white text-slate-950"} text-xs font-black shadow-lg">${p.price || "FREE"}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug mb-1.5">${p.title}</h3>
+                <p class="text-xs text-slate-400 leading-relaxed mb-4">${p.desc || ""}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${hasSamples ? `<button onclick="openSampleModal('${p.id}')" class="px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">👀 Sample</button>` : ""}
+                <a href="${targetUrl}" class="flex-1 text-center py-2.5 rounded-xl ${isFree ? "bg-emerald-600 hover:bg-emerald-500" : "bg-gradient-to-r from-indigo-600 to-cyan-600 hover:opacity-95"} text-white text-xs font-extrabold transition shadow-lg shadow-indigo-600/20">
+                  ${isFree ? "📥 Free Download" : `🔒 Unlock PDF (${p.price})`}
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+        window.openSampleModal = (prodId) => {
+      const p = allProducts.find((x) => x.id === prodId);
+      if (!p || !Array.isArray(p.samplePages) || p.samplePages.length === 0) return;
+      activeSamplePages = p.samplePages;
+      activeSampleIdx = 0;
+      document.getElementById("sampleModalTitle").innerText = "👀 " + p.title;
+      updateSampleView();
+      const modal = document.getElementById("sampleModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    function updateSampleView() {
+      document.getElementById("samplePageCounter").innerText = `Page ${activeSampleIdx + 1} of ${activeSamplePages.length}`;
+      document.getElementById("sampleModalImg").src = activeSamplePages[activeSampleIdx];
+    }
+
+    window.changeSamplePage = (dir) => {
+      if (!activeSamplePages.length) return;
+      activeSampleIdx = (activeSampleIdx + dir + activeSamplePages.length) % activeSamplePages.length;
+      updateSampleView();
+    };
+
+    window.closeSampleModal = () => {
+      const modal = document.getElementById("sampleModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    async function loadStore() {
+      const nameEl = document.getElementById("storeName");
+      const bioEl = document.getElementById("storeBio");
+      const avatarEl = document.getElementById("storeAvatar");
+      const verifiedEl = document.getElementById("verifiedIcon");
+      const handleEl = document.getElementById("storeHandle");
+
+      handleEl.innerText = "aapka.store/" + username;
+
+      if (username === "demo") {
+        nameEl.innerText = "Kaushal Notes Hub";
+        avatarEl.innerText = "K";
+        verifiedEl.style.display = "flex";
+        bioEl.innerText = "Exam-ready PDF Notes, VVI Question Banks & Study Guides • Instant Download";
+        allProducts = [
+          { title: "Complete 6-Subject Combo PDF", price: "₹49", ratio: "16:9", desc: "All 6 subjects VVI subjective + objective question bank.", link: "#" },
+          { title: "Single Subject VVI Question Bank", price: "₹9", ratio: "9:16", desc: "Exam-focused high probability questions in easy language.", link: "#" }
+        ];
+        renderShorts([]);
+        renderProducts();
+        return;
+      }
+
+      try {
+        const uSnap = await getDoc(doc(db, "usernames", username));
+        if (!uSnap.exists()) {
+          nameEl.innerText = "Store Not Found";
+          avatarEl.innerText = "?";
+          bioEl.innerText = "Yeh store link exist nahi karta.";
+          document.getElementById("productsGrid").innerHTML = `<div class="col-span-full text-center"><a href="index.html" class="inline-block px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold">Apna Store Banayein →</a></div>`;
+          return;
+        }
+
+        const uid = uSnap.data().uid;
+        const userSnap = await getDoc(doc(db, "users", uid));
+        if (userSnap.exists()) {
+          const uData = userSnap.data();
+          const displayName = uData.storeName || username;
+          nameEl.innerText = displayName;
+          bioEl.innerText = uData.bio || "";
+          verifiedEl.style.display = "flex";
+          document.title = displayName + " — aapka.store";
+
+          if (uData.logo) {
+            avatarEl.innerHTML = `<img src="${uData.logo}" alt="${displayName}" class="w-full h-full object-cover" />`;
+          } else {
+            avatarEl.innerText = displayName.charAt(0);
+          }
+
+          if (uData.banner) {
+            const bImg = document.getElementById("storeBannerImg");
+            bImg.src = uData.banner;
+            bImg.classList.remove("hidden");
+            document.getElementById("defaultBannerArt").classList.add("hidden");
+          }
+        }
+
+        let pSnap;
+        try {
+          pSnap = await getDocs(query(collection(db, "users", uid, "products"), orderBy("createdAt", "desc")));
+        } catch (err) {
+          pSnap = await getDocs(collection(db, "users", uid, "products"));
+        }
+        allProducts = [];
+        pSnap.forEach((d) => allProducts.push({ id: d.id, ...d.data() }));
+        renderProducts();
+
+        // Optional Shorts subcollection (agar creator ne upload kiye hon)
+        try {
+          const sSnap = await getDocs(collection(db, "users", uid, "shorts"));
+          const shorts = [];
+          sSnap.forEach((d) => shorts.push({ id: d.id, ...d.data() }));
+          renderShorts(shorts);
+        } catch (e) {
+          renderShorts([]);
+        }
+      } catch (err) {
+        nameEl.innerText = "Error Loading Store";
+        document.getElementById("productsGrid").innerHTML = `<div class="col-span-full text-center text-red-400 text-sm">Error: ${err.message}</div>`;
+      }
+    }
+
+    loadStore();
+  </script>
+</body>
+</html>
